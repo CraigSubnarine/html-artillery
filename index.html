@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123a5a">
+<title>Crab Clash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #123a5a; color: #fff; font: 600 15px/1.35 Nunito, system-ui, sans-serif;
+    touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+  h1, h2 { font-family: "Lilita One", Nunito, sans-serif; font-weight: 400; margin: 0; text-align: center; color: #ffd23a; }
+  h1 { font-size: 3rem; line-height: 1; text-shadow: 0 4px 0 #08202f; }
+  p { margin: 0; text-align: center; }
+  button, a.btn { font: inherit; font-weight: 800; font-size: 1rem; min-height: 48px; min-width: 48px; border: 2px solid #5fa8d8; border-radius: 14px; padding: 6px 12px; background: #1d4f76; color: #fff; cursor: pointer; touch-action: manipulation; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #fff; }
+  button:disabled { opacity: .45; }
+  .primary { background: #ffd23a; border-color: #fff0b0; color: #2a1600; }
+  [hidden] { display: none !important; }
+
+  #ui { position: fixed; inset: 0; display: flex; overflow-y: auto; padding: 60px 14px 14px; background: rgb(6 24 40 / .6); touch-action: pan-y; }
+  .panel { margin: auto; width: min(100%, 380px); display: flex; flex-direction: column; gap: 9px; background: #123a5a; border: 3px solid #5fa8d8; border-radius: 22px; padding: 16px; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  .flag { position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); color: #ffd23a; }
+  .dim { color: #b8d8ee; font-size: .9rem; }
+  .seed { user-select: all; -webkit-user-select: all; }
+  input { font: inherit; font-size: 16px; min-height: 48px; border-radius: 12px; border: 2px solid #5fa8d8; padding: 8px 12px; background: #08202f; color: #fff; user-select: text; -webkit-user-select: text; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; justify-content: space-between; padding: 5px 10px; border-radius: 8px; }
+  li.me { background: #ffd23a; color: #2a1600; }
+
+  #hud { position: fixed; left: 0; right: 0; top: 0; display: flex; gap: 8px; align-items: center; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); pointer-events: none; }
+  #hud button { pointer-events: auto; }
+  .teams { flex: 1; min-width: 0; }
+  .team { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 800; text-shadow: 0 1px 2px #000; }
+  .team span { width: 84px; white-space: nowrap; overflow: hidden; }
+  .bar { flex: 1; max-width: 260px; height: 10px; border-radius: 6px; background: rgb(0 0 0 / .4); overflow: hidden; }
+  .bar i { display: block; height: 100%; transition: width .3s; }
+  #wind { min-width: 74px; text-align: center; font-weight: 800; font-size: .8rem; background: rgb(0 0 0 / .4); border-radius: 12px; padding: 4px 8px; }
+  #wind b { display: block; font-size: 1.05rem; letter-spacing: -2px; }
+  #banner { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 68px); text-align: center; pointer-events: none; font: 1.35rem "Lilita One", sans-serif; text-shadow: 0 2px 0 #000, 0 0 8px #000; padding: 0 12px; }
+  #banner small { display: block; font: 800 .85rem Nunito, sans-serif; }
+
+  #controls { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; justify-content: center; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: rgb(6 24 40 / .75); }
+  #controls button { min-height: 58px; padding: 4px; flex: 1; min-width: 0; max-width: 92px; flex-direction: column; gap: 0; line-height: 1.15; font-size: .75rem; }
+  #controls button b { font-size: 1.35rem; font-weight: 400; }
+  #controls #fire { flex: 1.5; max-width: 140px; font-size: 1.15rem; }
+  #tray { position: fixed; left: 8px; right: 8px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 70px); margin: auto; max-width: 460px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #123a5a; border: 3px solid #5fa8d8; border-radius: 18px; padding: 8px; max-height: 65vh; overflow-y: auto; touch-action: pan-y; }
+  #tray button { flex-direction: column; gap: 0; font-size: .85rem; }
+  #tray button[aria-pressed=true] { border-color: #ffd23a; background: #2c6a99; }
+  #tray small { font-weight: 600; font-size: .72rem; color: #cfe6f7; line-height: 1.2; }
+  @media (max-height: 520px) { #ui { padding: 8px 64px; } h1 { font-size: 2rem; } .panel { gap: 6px; padding: 10px; } #controls button { min-height: 48px; } #controls button b { font-size: 1.05rem; } #tray { grid-template-columns: 1fr 1fr 1fr; bottom: 66px; } #banner { top: 48px; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Battlefield. Drag to aim."></canvas>
+
+<div id="hud" hidden>
+  <button id="pauseBtn" aria-label="Pause">⏸</button>
+  <div class="teams" id="teams"></div>
+  <div id="wind"></div>
+</div>
+<div id="banner" aria-live="polite"></div>
+<div id="tray" hidden></div>
+<div id="controls" hidden>
+  <button id="left" aria-label="Walk left"><b>◀</b></button>
+  <button id="right" aria-label="Walk right"><b>▶</b></button>
+  <button id="jump"><b>⤴</b>Jump</button>
+  <button id="weapon" aria-haspopup="true"></button>
+  <button id="map" aria-pressed="false"><b>🗺</b>Map</button>
+  <button id="fire" class="primary">FIRE</button>
+</div>
+<div id="ui"><div class="panel" id="panel"></div><button class="flag" data-arcade-suggest aria-label="Send a suggestion"></button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="js/arcade.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
