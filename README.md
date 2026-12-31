@@ -6,7 +6,7 @@ Turn-based artillery: two crews of crabs lob silly weapons across an island that
 
 - Quickest: open `index.html` in a browser.
 - As a site: `python -m http.server 8791` in this folder, then http://localhost:8791/. On a phone on the same Wi-Fi, use the computer's address instead of `localhost` (allow Python through the Windows firewall if asked).
-- Google sign-in only works once the game is on the Arcade site; the local address isn't on the allowed list.
+- Google sign-in only works on the Arcade site; the local address isn't on the allowed list.
 
 ## Controls
 
@@ -27,9 +27,9 @@ Score and best per difficulty, leaderboards (`easy`, `normal`, `hard`, `daily-<d
 
 ## Status (2026-12-31)
 
-First version built and tested headless; not yet played by a person. The repo is private, with no Pages and no hub card.
+First version is live at https://craigsubnarine.github.io/html-artillery/ with a card on the Arcade, for testing. Tested headless; feedback from play still to come.
 
-**Next step:** play it and answer the three questions at the end of `PLAN.md`. After that: publish, then online rooms.
+**Next step:** play it and answer the three questions at the end of `PLAN.md`. After that: tune it, then online rooms.
 
 ## Lessons
 
