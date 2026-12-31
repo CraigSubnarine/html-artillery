@@ -3,12 +3,12 @@
 const W = 1400, H = 800, G = 600, DT = 1 / 60, MAX_SPEED = 900, WALK_MAX = 130, SUDDEN_DEATH = 24;
 
 const WEAPONS = {
-  coconut: { name: 'Coconut Cannon', icon: '🥥', ammo: Infinity, r: 42, dmg: 48, knock: 260, wind: 1, hint: 'Bursts on impact. The wind pushes it.' },
-  mango: { name: 'Mango Bomb', icon: '🥭', ammo: Infinity, r: 48, dmg: 52, knock: 270, wind: 0, fuse: 3, bounce: .5, hint: 'Bounces, then bursts after 3 seconds. Ignores wind.' },
-  ginip: { name: 'Ginip Bunch', icon: '🍇', ammo: 2, r: 30, dmg: 24, knock: 180, wind: 1, split: 5, hint: 'Bursts, then scatters five more.' },
-  slipper: { name: 'Flying Slipper', icon: '🩴', ammo: 2, r: 20, dmg: 15, knock: 560, wind: .4, hint: 'Small hurt, huge shove. Slap them into the sea.' },
-  rooster: { name: 'Vex Rooster', icon: '🐓', ammo: 1, r: 58, dmg: 65, knock: 320, wind: 0, walker: true, hint: 'Runs and hops at the enemy, then goes off. Aim left or right.' },
-  breadfruit: { name: 'Breadfruit Rain', icon: '🍈', ammo: 1, r: 34, dmg: 28, knock: 200, wind: .3, strike: 5, hint: 'Tap a spot: five breadfruit fall on it.' },
+  coconut: { name: 'Coconut Cannon', ammo: Infinity, r: 42, dmg: 48, knock: 260, wind: 1, hint: 'Bursts on impact. The wind pushes it.' },
+  mango: { name: 'Mango Bomb', ammo: Infinity, r: 48, dmg: 52, knock: 270, wind: 0, fuse: 3, bounce: .5, hint: 'Bounces, then bursts after 3 seconds. Ignores wind.' },
+  ginip: { name: 'Ginip Bunch', ammo: 2, r: 30, dmg: 24, knock: 180, wind: 1, split: 5, hint: 'Bursts, then scatters five more.' },
+  slipper: { name: 'Flying Slipper', ammo: 2, r: 20, dmg: 15, knock: 560, wind: .4, hint: 'Small hurt, huge shove. Slap them into the sea.' },
+  rooster: { name: 'Vex Rooster', ammo: 1, r: 58, dmg: 65, knock: 320, wind: 0, walker: true, hint: 'Runs and hops at the enemy, then goes off. Aim left or right.' },
+  breadfruit: { name: 'Breadfruit Rain', ammo: 1, r: 34, dmg: 28, knock: 200, wind: .3, strike: 5, hint: 'Tap a spot: five breadfruit fall on it.' },
 };
 
 function seededRandom(seed) {

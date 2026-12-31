@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('c'), ctx = canvas.getContext('2d');
 const COLORS = ['#e8503a', '#3d8bf0'], TEAM_MARK = ['▲', '●'];
+const INK_TEAM = ['#b92a16', '#1d5fc0']; // darker team colours, for text on sand
 const LEVELS = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 
 const store = {
@@ -204,12 +205,12 @@ function gameOver() {
 function hud() {
   $('teams').innerHTML = [0, 1].map(t => {
     const list = game.crabs.filter(c => c.team === t), hp = list.reduce((n, c) => n + c.hp, 0);
-    return `<div class="team"><span>${TEAM_MARK[t]} ${teamName(t)}</span><div class="bar" role="meter" aria-label="${teamName(t)} health" aria-valuenow="${hp}" aria-valuemax="${list.length * 100}"><i style="width:${hp / list.length}%;background:${COLORS[t]}"></i></div></div>`;
+    return `<div class="team"><span style="color:${INK_TEAM[t]}">${TEAM_MARK[t]} ${teamName(t)}</span><div class="bar" role="meter" aria-label="${teamName(t)} health" aria-valuenow="${hp}" aria-valuemax="${list.length * 100}"><i style="width:${hp / list.length}%;background:${COLORS[t]}"></i></div></div>`;
   }).join('');
-  const w = game.wind / 14, arrows = (w < 0 ? '◀' : '▶').repeat(Math.ceil(Math.abs(w) / 3));
-  $('wind').innerHTML = `Wind ${Math.abs(w)}<b>${arrows || '·'}</b>`;
+  const w = game.wind / 14, arrows = ICONS[w < 0 ? 'left' : 'right'].repeat(Math.ceil(Math.abs(w) / 3));
+  $('wind').innerHTML = `Wind ${Math.abs(w)}<b>${arrows || 'calm'}</b>`;
   const ammo = game.teams[game.turnTeam].ammo;
-  $('weapon').innerHTML = `<b>${WEAPONS[weapon].icon}</b>${ammo[weapon] === Infinity ? 'Weapon' : '×' + ammo[weapon]}`;
+  $('weapon').innerHTML = `${ICONS[weapon]}${ammo[weapon] === Infinity ? 'Weapon' : '×' + ammo[weapon]}`;
   $('weapon').setAttribute('aria-label', 'Weapon: ' + WEAPONS[weapon].name);
   const mine = humanTurn();
   for (const id of ['left', 'right', 'jump', 'weapon', 'fire']) $(id).disabled = !mine;
@@ -220,7 +221,7 @@ function hud() {
 function tray() {
   const ammo = game.teams[game.turnTeam].ammo;
   $('tray').innerHTML = Object.entries(WEAPONS).map(([k, w]) =>
-    `<button data-weapon="${k}" aria-pressed="${k === weapon}" ${ammo[k] > 0 ? '' : 'disabled'}>${w.icon} ${w.name}${ammo[k] === Infinity ? '' : ' ×' + ammo[k]}<small>${w.hint}</small></button>`).join('');
+    `<button data-weapon="${k}" aria-pressed="${k === weapon}" ${ammo[k] > 0 ? '' : 'disabled'}>${ICONS[k]}${w.name}${ammo[k] === Infinity ? '' : `<i>×${ammo[k]}</i>`}<small>${w.hint}</small></button>`).join('');
 }
 
 // ---- input ----
@@ -303,7 +304,8 @@ async function syncBest() {
   store.set('posted', posted);
 }
 
-const btn = (action, label, cls = '') => `<button data-action="${action}" class="${cls}">${label}</button>`;
+const btn = (action, label, cls = '', art = '') => `<button data-action="${action}" class="${cls}">${ICONS[art] || ''}${label}</button>`;
+for (const b of document.querySelectorAll('[data-icon]')) b.insertAdjacentHTML('afterbegin', ICONS[b.dataset.icon]);
 let boardTab = 'normal';
 function show(name) {
   screen = name;
@@ -319,11 +321,11 @@ function show(name) {
     : btn('signin', 'Sign in with Google');
   const toggle = (key, label, locked) => `<button data-set="${key}" ${locked ? 'disabled' : ''}>${label}</button>`;
   const html = {
-    main: () => `<h1>Crab Clash</h1><p class="dim">Two crews of crabs, one island, too many coconuts.</p>
-      ${btn('cpu', `Play the computer (${LEVELS[settings.level]})`, 'primary')}${btn('two', 'Two players, one phone')}${btn('daily', 'Daily battle')}
+    main: () => `<div class="peek">${ICONS.crab.replace(/width="48" height="48"/, '')}</div><h1>Crab Clash</h1>
+      ${btn('cpu', `Play the computer (${LEVELS[settings.level]})`, 'primary', 'coconut')}${btn('two', 'Two players', '', 'two')}${btn('daily', 'Daily battle', '', 'sun')}
       <p class="dim">Best (${LEVELS[settings.level]}): ${best[settings.level] || 0} · Today: ${best['daily-' + today()] || 0}</p>
-      <div class="row">${btn('settings', 'Settings')}${btn('board', 'Leaderboard')}</div>${account}
-      <a class="btn" href="../">Back to Arcade</a>`,
+      <div class="row">${btn('settings', 'Settings', '', 'gear')}${btn('board', 'Scores', '', 'trophy')}</div>${account}
+      <a class="btn" href="../">${ICONS.home}Back to Arcade</a>`,
     settings: () => {
       const locked = app === 'paused';
       return `<h2>Settings</h2>
@@ -336,12 +338,12 @@ function show(name) {
       ${btn('back', 'Back', 'primary')}`;
     },
     pause: () => `<h2>Paused</h2><p class="dim">Map seed <b class="seed">${game.seed}</b></p>
-      ${btn('resume', 'Resume', 'primary')}${btn('settings', 'Settings')}${btn('quit', quitArmed ? 'Tap again to leave' : 'Main menu')}`,
+      ${btn('resume', 'Resume', 'primary')}${btn('settings', 'Settings', '', 'gear')}${btn('quit', quitArmed ? 'Tap again to leave' : 'Main menu')}`,
     over: () => {
       const { winner, score, newBest, rank } = result, solo = mode !== 'two';
       const title = winner < 0 ? 'Draw!' : !solo ? `${['Red', 'Blue'][winner]} team wins!` : winner ? 'The computer wins' : 'You win!';
       return `<h2>${title}</h2>
-      ${solo ? `<p>Score <b>${score}</b>${newBest ? ' · New best!' : ''}</p><p class="dim">Best ${best[board] || 0}</p>` : ''}
+      ${solo ? `<p class="big">${score}</p><p class="dim">${newBest ? 'New best score!' : 'Best ' + (best[board] || 0)}</p>` : ''}
       ${rank ? `<p>Leaderboard: #${rank.rank} of ${rank.of}</p>` : solo && winner === 0 && arcade.online && !arcade.user ? btn('signin', 'Sign in to join the leaderboard') : ''}
       <p class="dim">${game.turns} turns · seed <b class="seed">${game.seed}</b></p>
       ${btn('again', 'Play again', 'primary')}${btn('menu', 'Main menu')}`;
@@ -351,6 +353,7 @@ function show(name) {
     name: () => `<h2>Your name</h2><input id="nameIn" maxlength="20" aria-label="Your public name"><p class="dim" id="nameNote">Shown on leaderboards.</p>${btn('savename', 'Save', 'primary')}${btn('back', 'Back')}`,
   }[name]();
   $('panel').innerHTML = html;
+  $('panel').className = 'panel ' + name;
   if (name === 'main' && $('who')) $('who').textContent = arcade.name || '';
   if (name === 'name') $('nameIn').value = arcade.name || '';
   if (name === 'board') loadBoard();
@@ -451,22 +454,21 @@ function drawCrab(c, active) {
   const k = 1 / Math.max(.6, cam.s);
   ctx.save();
   ctx.translate(c.x, c.y - 30); ctx.scale(k, k);
-  ctx.font = '800 12px Nunito, sans-serif'; ctx.textAlign = 'center';
-  const label = `${TEAM_MARK[c.team]} ${c.hp}`, wide = ctx.measureText(label).width + 8;
-  ctx.fillStyle = 'rgb(0 0 0 / .6)'; ctx.fillRect(-wide / 2, -12, wide, 15);
-  ctx.fillStyle = c.team ? '#9cccff' : '#ffb0a0'; ctx.fillText(label, 0, 0);
-  if (active) { ctx.fillStyle = '#ffd23a'; const b = Math.sin(clock * 5) * 3; ctx.beginPath(); ctx.moveTo(-7, -24 + b); ctx.lineTo(7, -24 + b); ctx.lineTo(0, -15 + b); ctx.fill(); }
+  ctx.font = '13px "Lilita One", sans-serif'; ctx.textAlign = 'center';
+  const label = `${TEAM_MARK[c.team]} ${c.hp}`, wide = ctx.measureText(label).width + 10;
+  ctx.fillStyle = '#fbe6b0'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-wide / 2, -13, wide, 17, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = INK_TEAM[c.team]; ctx.fillText(label, 0, 0);
+  if (active) { ctx.fillStyle = '#ffd23a'; const b = Math.sin(clock * 5) * 3; ctx.beginPath(); ctx.moveTo(-7, -24 + b); ctx.lineTo(7, -24 + b); ctx.lineTo(0, -15 + b); ctx.closePath(); ctx.stroke(); ctx.fill(); }
   ctx.restore();
 }
 
 function shotArt(s) {
   ctx.save();
   ctx.translate(s.x, s.y);
-  ctx.fillStyle = 'rgb(255 255 255 / .45)'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill(); // shows against sky and ground
-  if (s.key === 'rooster') ctx.scale(-s.face, 1); else ctx.rotate(s.age * 8);
-  ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#000';
-  ctx.fillText(WEAPONS[s.key].icon, 0, 1);
+  ctx.fillStyle = 'rgb(255 255 255 / .45)'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, 7); ctx.fill(); // shows against sky and ground
+  if (s.key === 'rooster') ctx.scale(s.face, 1); else ctx.rotate(s.age * 8);
+  ctx.drawImage(ICON_IMAGES[s.key], -12, -12, 24, 24);
   ctx.restore();
 }
 
@@ -493,7 +495,7 @@ function aimArt() {
   ctx.restore();
   if (!w.walker) {
     ctx.save(); ctx.translate(c.x, c.y + 18); ctx.scale(1 / Math.max(.6, cam.s), 1 / Math.max(.6, cam.s));
-    ctx.font = '800 12px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff';
+    ctx.font = '14px "Lilita One", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.fillStyle = '#fff';
     const label = `power ${Math.round(aim.power * 100)}`;
     ctx.strokeText(label, 0, 0); ctx.fillText(label, 0, 0); ctx.restore();
   }
@@ -505,7 +507,7 @@ function draw(dt) {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, '#3f9fe0'); sky.addColorStop(.7, '#bfe8f5'); sky.addColorStop(1, '#ffe2b0');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#ffe680'; ctx.beginPath(); ctx.arc(w * .8, h * .18, 34, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffe680'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(w * .8, h * .22, 34, 0, 7); ctx.fill(); ctx.stroke();
   if (!game) return;
   camera(dt);
   shake = Math.max(0, shake - dt);

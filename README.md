@@ -16,7 +16,8 @@ Turn-based artillery: two crews of crabs lob silly weapons across an island that
 ## Files
 
 - `js/rules.js`: terrain, physics, weapons, turns, score, the computer player. No page code.
-- `js/ui.js`: drawing, input, sound, menus. `js/arcade.js`: the shared Arcade file, don't edit here.
+- `js/ui.js`: drawing, input, sound, menus. `js/icons.js`: every button and weapon icon, as SVG. `js/arcade.js`: the shared Arcade file, don't edit here.
+- `icon.svg`: the app icon (also the Arcade card); `icon-180.png` and `icon-192.png` are renders of it.
 - `tools/check.js`: rules and balance check, `node tools/check.js [matches]`.
 - `tools/playtest.js`: headless play on phone (upright, sideways) and desktop. Needs `NODE_PATH`, see `CLAUDE.md`.
 - `PLAN.md`: every design call, so they can be changed.
